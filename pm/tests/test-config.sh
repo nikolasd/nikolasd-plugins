@@ -163,6 +163,8 @@ mkdir -p "$T/home/.config"
 userfile "$T/home/.config" '{"site":"home.atlassian.net"}'
 out=$(cd "$T/u-empty" && unset XDG_CONFIG_HOME && HOME="$T/home" sh "$CONFIG" 2>&1)
 check "user file under HOME without XDG_CONFIG_HOME" "home.atlassian.net" "$(val "$out" site)"
+out=$(cd "$T/u-empty" && unset XDG_CONFIG_HOME HOME && USERPROFILE="$T/home" sh "$CONFIG" 2>&1)
+check "user file under USERPROFILE when HOME is unset (Windows)" "home.atlassian.net" "$(val "$out" site)"
 
 # 12. always exits 0, even with an unreadable or empty file
 newrepo r7 ''

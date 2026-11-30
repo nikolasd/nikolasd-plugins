@@ -16,7 +16,9 @@
 #
 # Precedence, highest first: project file > userConfig argument > user file.
 # The project file is <project root>/.claude/pm.json and the user file is
-# ${XDG_CONFIG_HOME:-$HOME/.config}/pm/pm.json; both are a flat JSON object of
+# ${XDG_CONFIG_HOME:-$HOME/.config}/pm/pm.json (USERPROFILE stands in for an
+# unset HOME on Windows, where a child sh may not inherit HOME); both are a
+# flat JSON object of
 # string values (no nesting, no escaped quotes) with the same keys. When a key
 # appears more than once, the first occurrence wins. They are read with POSIX
 # grep and sed, so there is no jq or python3 dependency.
@@ -44,8 +46,8 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=$(pwd)
 FILE="$ROOT/.claude/pm.json"
 if [ -n "$XDG_CONFIG_HOME" ]; then
   UFILE="$XDG_CONFIG_HOME/pm/pm.json"
-elif [ -n "$HOME" ]; then
-  UFILE="$HOME/.config/pm/pm.json"
+elif [ -n "${HOME:-$USERPROFILE}" ]; then
+  UFILE="${HOME:-$USERPROFILE}/.config/pm/pm.json"
 else
   UFILE=""
 fi
@@ -147,7 +149,7 @@ else
   echo "project_file=$FILE (missing)"
 fi
 if [ -z "$UFILE" ]; then
-  echo "user_file=(none: neither XDG_CONFIG_HOME nor HOME is set)"
+  echo "user_file=(none: neither XDG_CONFIG_HOME, HOME nor USERPROFILE is set)"
 elif [ -f "$UFILE" ]; then
   echo "user_file=$UFILE (exists)"
 else
