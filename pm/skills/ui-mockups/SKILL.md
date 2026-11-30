@@ -43,15 +43,13 @@ real product. Those belong in Step 2.
 
 !`sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh '${user_config.site}'`
 
-The block above holds this plugin's settings, resolved from the project file
-`.claude/pm.json` first, then the plugin's own configuration, then built-in
-defaults. A value shown as `(unset)` is not configured: ask the user for it at
-the point it is first needed, then offer to save it to `.claude/pm.json` in the
-project root (a flat JSON object of string values, for example
-`{"site": "acme.atlassian.net", "project_key": "PROJ"}`) so later runs do not
-ask again. If no block appears above, treat every value as unset.
+If the line above is still the command, not a "Resolved configuration" block, run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh` yourself first, with no argument, and use its output (if it cannot run, every value is unset). An unreplaced `${CLAUDE_PLUGIN_ROOT}` means the plugin root, two levels above this skill's folder.
+
+The block holds this plugin's settings: the project file `.claude/pm.json` first, then the plugin's own configuration, then the user file `~/.config/pm/pm.json`, then built-in defaults. A value shown as `(unset)` is not configured: ask for it when first needed, then offer to save it to `.claude/pm.json` in the project root (a flat JSON object of strings, for example `{"site": "acme.atlassian.net", "project_key": "PROJ"}`), or `site` to the user file, so later runs do not ask again.
 
 ## Resolve the Atlassian cloud ID
+
+No `mcp__atlassian__` tools, but another Atlassian server? Use the equivalents in `${CLAUDE_PLUGIN_ROOT}/references/atlassian-tools.md`.
 
 Before any other Atlassian call, call `mcp__atlassian__getAccessibleAtlassianResources`
 once.
@@ -69,8 +67,8 @@ once.
   tell the user:
 
   > "The Atlassian MCP is not active in this session. This skill needs it to read and update the Jira Epic.
-  > Ask whoever manages your Claude Code setup to enable the official Atlassian MCP
-  > server, registered as `atlassian`."
+  > Ask whoever manages your agent setup to enable the official Atlassian MCP
+  > server."
 
   Then end your turn. Do not scan the repo, propose screens or draft anything:
   the Epic is the only source of what to design, and it cannot be read.

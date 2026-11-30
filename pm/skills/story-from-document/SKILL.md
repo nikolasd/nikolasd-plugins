@@ -64,16 +64,13 @@ do not retry, reword it or find another route: say what is ready and stop.
 
 !`sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh '${user_config.site}'`
 
-The block above holds this plugin's settings, resolved from the project file
-`.claude/pm.json` first, then the plugin's own configuration, then built-in
-defaults. A value shown as `(unset)` is not configured: ask the user for it at
-the point it is first needed, then offer to save it to `.claude/pm.json` in the
-project root (a flat JSON object of string values, for example
-`{"site": "acme.atlassian.net", "project_key": "PROJ"}`) so later runs do not
-ask again. Under `--dry-run` make no such offer, because nothing may be written:
-say instead which values would be saved.
+If the line above is still the command, not a "Resolved configuration" block, run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh` yourself first, with no argument, and use its output (if it cannot run, every value is unset). An unreplaced `${CLAUDE_PLUGIN_ROOT}`, here or in the references, means the plugin root, two levels above this skill's folder.
+
+The block holds this plugin's settings: the project file `.claude/pm.json` first, then the plugin's own configuration, then the user file `~/.config/pm/pm.json`, then built-in defaults. A value shown as `(unset)` is not configured: ask for it when first needed, then offer to save it to `.claude/pm.json` in the project root (a flat JSON object of strings, for example `{"site": "acme.atlassian.net", "project_key": "PROJ"}`), or `site` to the user file, so later runs do not ask again. Under `--dry-run` make no such offer, because nothing may be written: say instead which values would be saved.
 
 ## Resolve the Atlassian cloud ID
+
+No `mcp__atlassian__` tools, but another Atlassian server? Use the equivalents in `${CLAUDE_PLUGIN_ROOT}/references/atlassian-tools.md`.
 
 Before any other Atlassian call, call `mcp__atlassian__getAccessibleAtlassianResources`
 once.
@@ -91,8 +88,8 @@ once.
   tell the user:
 
   > "The Atlassian MCP is not active in this session. This skill needs it to read and write Jira and Confluence.
-  > Ask whoever manages your Claude Code setup to enable the official Atlassian MCP
-  > server, registered as `atlassian`."
+  > Ask whoever manages your agent setup to enable the official Atlassian MCP
+  > server."
 
 A brief or file source under `--dry-run` needs neither Confluence nor Jira, so a denied or
 failed resources call must never block it.

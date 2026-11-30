@@ -55,6 +55,10 @@ jobs:
               || { echo "$f: no allowed-tools rule for config.sh"; status=1; }
             ! grep -q 'points_scale' "$f" \
               || { echo "$f: still mentions the removed points_scale option"; status=1; }
+            grep -Fq 'run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh` yourself' "$f" \
+              || { echo "$f: no fallback for hosts that do not run the injection line"; status=1; }
+            ! grep -q 'mcp__atlassian__' "$f" || grep -rFq 'references/atlassian-tools.md' "$(dirname "$f")" \
+              || { echo "$f: names Atlassian tools without pointing to references/atlassian-tools.md"; status=1; }
           done
           exit "$status"
 

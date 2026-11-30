@@ -1086,8 +1086,10 @@ class CompactionTests(unittest.TestCase):
         text = self.text()
         # The standing rules at the top carry the invariants through a summary, so this guard
         # only stops the file (and the review gate's position in it) from drifting further.
-        self.assertLess(len(text), 22000)
-        self.assertLess(text.index("Confirmation must come after the user has seen the draft"), 19500)
+        # Raised from 22000/19500 for the configuration fallback and Atlassian tool pointer
+        # that let the skill run on hosts other than Claude Code.
+        self.assertLess(len(text), 22500)
+        self.assertLess(text.index("Confirmation must come after the user has seen the draft"), 19600)
 
     def test_the_mockups_step_lives_in_a_reference_whose_links_resolve(self):
         text = self.text()

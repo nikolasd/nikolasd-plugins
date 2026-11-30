@@ -12,4 +12,4 @@ Call `mcp__atlassian__getConfluencePage` with `<cloud_id>` and `contentFormat: m
 
 ## A server under another name
 
-The tool names above are those of the official Atlassian MCP server registered as `atlassian`. If the session has the Atlassian server under another name, or with other tool names (for example `mcp__jira__getAccessibleAtlassianResources` and `mcp__jira__getConfluenceContent`), use that server's equivalent read-only tools the same way. If no Atlassian tool can read the page, say so and ask the user to paste the PRD text instead.
+The tool names above are those of the official Atlassian MCP server registered as `atlassian`. If the session has the Atlassian server under another name, or with other tool names (for example `mcp__jira__getAccessibleAtlassianResources` and `mcp__jira__getConfluenceContent`), use that server's equivalent read-only tools the same way; `${CLAUDE_PLUGIN_ROOT}/references/atlassian-tools.md` lists them (the plugin root is the folder two levels above this skill's folder). If no Atlassian tool can read the page, say so and ask the user to paste the PRD text instead.

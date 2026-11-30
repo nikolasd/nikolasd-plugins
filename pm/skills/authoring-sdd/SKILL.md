@@ -35,16 +35,13 @@ on every subsequent run rather than rewritten from zero.
 
 !`sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh '${user_config.site}'`
 
-The block above holds this plugin's settings, resolved from the project file
-`.claude/pm.json` first, then the plugin's own configuration, then built-in
-defaults. A value shown as `(unset)` is not configured: ask the user for it at
-the point it is first needed, then offer to save it to `.claude/pm.json` in the
-project root (a flat JSON object of string values, for example
-`{"site": "acme.atlassian.net", "project_key": "PROJ"}`) so later runs do not
-ask again. Under `--dry-run` make no such offer: say instead which values would
-be saved. If no block appears above, treat every value as unset.
+If the line above is still the command, not a "Resolved configuration" block, run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh` yourself first, with no argument, and use its output (if it cannot run, every value is unset). An unreplaced `${CLAUDE_PLUGIN_ROOT}` means the plugin root, two levels above this skill's folder.
+
+The block holds this plugin's settings: the project file `.claude/pm.json` first, then the plugin's own configuration, then the user file `~/.config/pm/pm.json`, then built-in defaults. A value shown as `(unset)` is not configured: ask for it when first needed, then offer to save it to `.claude/pm.json` in the project root (a flat JSON object of strings, for example `{"site": "acme.atlassian.net", "project_key": "PROJ"}`), or `site` to the user file, so later runs do not ask again. Under `--dry-run` make no such offer: say instead which values would be saved.
 
 ## Resolve the Atlassian cloud ID
+
+No `mcp__atlassian__` tools, but another Atlassian server? Use the equivalents in `${CLAUDE_PLUGIN_ROOT}/references/atlassian-tools.md`.
 
 Before any other Atlassian call, call `mcp__atlassian__getAccessibleAtlassianResources`
 once.
@@ -190,6 +187,8 @@ and the rule for a file that fails to parse.
 ## Repository context
 
 !`sh ${CLAUDE_PLUGIN_ROOT}/skills/authoring-sdd/scripts/repo-context.sh`
+
+If the line above is still the command, run it yourself as written (with the plugin root from Configuration) and read its output as the context.
 
 ## Phase 0: Determine mode from the repository context above
 

@@ -66,6 +66,8 @@ The tools in `allowed-tools` are pre-approved only until the user's first reply;
 
 !`sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh '${user_config.site}'`
 
+If the line above is still the command, not a "Resolved configuration" block, run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/config.sh` yourself first, with no argument, and use its output (if it cannot run, every value is unset). An unreplaced `${CLAUDE_PLUGIN_ROOT}`, here or in the references, means the plugin root, two levels above this skill's folder.
+
 This skill uses two of these settings: `site`, only to read a Confluence PRD (ask for it then if it is `(unset)`), and `specs_dir`, the folder the specs document is written to.
 When `specs_dir` is `(unset)`, the specs folder is `docs/specs/`.
 

@@ -47,6 +47,18 @@ claude plugin update pm --scope user
 claude plugin uninstall pm --scope user
 ```
 
+**Other hosts.** The plugin also works in agent harnesses that install Claude Code
+marketplace plugins, such as [omp](https://github.com/can1357/oh-my-pi):
+
+```bash
+omp plugin marketplace add nikolasd/nikolasd-plugins
+omp plugin install pm@nikolasd-plugins
+```
+
+Such a host has no plugin options and does not run the configuration line at the top
+of each skill, so the skill runs the configuration script itself as its first step. Set
+`site` in the user file (see Configuration) instead of a plugin option.
+
 ## Skills
 
 | Skill | Invoke | Description |
@@ -65,12 +77,14 @@ confirmation of a full draft before it writes anything.
 
 ## Requirements
 
-- The official Atlassian MCP server, active in your Claude Code session and registered
-  under the name `atlassian`: the skills call its tools as `mcp__atlassian__*`. A server
-  registered under a different name, or a third-party Atlassian MCP with different tool
-  names, is not supported, with one exception: `specs-from-prd` needs Atlassian only to
-  read a Confluence PRD, and it can do that through an Atlassian server registered under
-  another name. With a local file or a written brief it needs no Atlassian server at all.
+- The official Atlassian MCP server, active in your session. The skills name its tools as
+  registered under `atlassian` (`mcp__atlassian__*`); when the server is registered
+  under another name or is Atlassian's current server, whose operations are partly
+  renamed, they use the equivalents listed in
+  [`references/atlassian-tools.md`](references/atlassian-tools.md). A third-party
+  Atlassian MCP with its own operations is not supported. `specs-from-prd` needs
+  Atlassian only to read a Confluence PRD; with a local file or a written brief it needs
+  no Atlassian server at all.
 - For `sdd`: a git identity (`user.name` and `user.email`), because it commits.
 - A POSIX `sh` on your PATH (macOS, Linux, or Git Bash on Windows). The plugin's
   configuration loader and mockup renderer are short shell scripts; they need no
@@ -85,9 +99,9 @@ needs no Jira access.
 ## Configuration
 
 Nothing is required up front: a skill asks for any value it needs and offers to save
-the answer. To set values in advance, use either layer below. When the same key is set
+the answer. To set values in advance, use any layer below. When the same key is set
 in more than one place, the project file wins over the plugin option, which wins over
-the built-in default.
+the user file, which wins over the built-in default.
 
 **Plugin options** (one set per user, asked when the plugin is enabled, changed with
 `claude plugin configure pm@nikolasd-plugins`):
@@ -97,7 +111,16 @@ the built-in default.
 | `site` | Your Atlassian site hostname, for example `acme.atlassian.net`. Picks the right site when several are accessible and builds issue links. | asked when needed |
 
 Claude Code keeps one value per option per user, even for a project-scope install. For
-anything that differs between projects, use the project file.
+anything that differs between projects, use the project file. Other hosts have no plugin
+options: use the user file.
+
+**User file** `~/.config/pm/pm.json` (or `$XDG_CONFIG_HOME/pm/pm.json` when that is
+set): the same format and keys as the project file below, for values that are the same
+in every project, typically `site`:
+
+```json
+{ "site": "acme.atlassian.net" }
+```
 
 **Project file** `.claude/pm.json` in the repository root: a flat JSON object of string
 values, safe to commit. Every key is optional.
@@ -115,7 +138,7 @@ values, safe to commit. Every key is optional.
 
 | Key | Used by | Meaning |
 |---|---|---|
-| `site` | all skills | Overrides the plugin option for this project. |
+| `site` | all skills | Overrides the plugin option and the user file for this project. |
 | `project_key` | `epic`, `story-from-document` | Default Jira project key, offered instead of asking. |
 | `repos_root` | `story-from-document` | Directory holding the repositories to investigate, when they are not siblings of the current one. The skill tells you the path and asks once before reading outside the current repository. |
 | `sdd_template`, `sdd_guide` | `sdd` | The template and authoring guide to use instead of the bundled ones: a local file path relative to the repo root, or a Confluence page ID. Absolute paths and `..` are refused, so a cloned repository cannot point the skill at files elsewhere on your machine. |
@@ -126,9 +149,10 @@ Values cannot contain double quotes or nested objects, when a key appears twice 
 repository you did not write, each value is checked against a strict format (`site` a
 hostname, `project_key` letters, digits and underscores, `sdd_space` and `sdd_parent_id`
 letters, digits, `_`, `-` and `/`, paths plain path characters) and anything else is ignored
-with a note. The configuration is loaded
-through Claude Code's shell injection, so it is available in Claude Code only: on
-claude.ai every value is treated as unset and asked for.
+with a note. The user file gets the same checks. The configuration is loaded by a shell
+script: Claude Code runs it before the skill starts, other hosts have the model run it
+as the skill's first step. On claude.ai, which runs neither, every value is treated as
+unset and asked for.
 
 ---
 
@@ -319,7 +343,9 @@ skill never reaches the model. Allow `Bash(sh *)` (or `Bash`) for that run. In a
 interactive session you are asked instead.
 
 **A skill keeps asking for the Atlassian site.** Set the `site` plugin option
-(`claude plugin configure pm@nikolasd-plugins`) or add `"site"` to `.claude/pm.json`.
+(`claude plugin configure pm@nikolasd-plugins`), add `"site"` to the user file
+`~/.config/pm/pm.json`, or add it to `.claude/pm.json`. On hosts other than Claude Code,
+only the two files work.
 
 **A skill stops with a shell error right at the start.** The `site` plugin option
 was typed with a quote character in it. It must be a plain hostname such as
