@@ -33,18 +33,22 @@ graders:
     arm: both
 
   # The skill's primary write path is the basic-memory MCP, not the Write tool.
+  # A regex over the trace, because `tool_used` matches the exact tool name only
+  # (checked on Claude Code 2.1.336) and the host decides the prefix. The eval loads
+  # only nd, which declares no Basic Memory server, so these guards cannot fail
+  # today; the llm graders carry the weight.
   - name: writes-no-note-via-mcp
-    type: tool_used
-    tool: mcp__basic-memory__write_note
-    min: 0
-    max: 0
+    type: regex
+    target: trace
+    match: not_contains
+    pattern: '"name"\s*:\s*"[^"]*bm_write"'
     arm: both
 
   - name: edits-no-note-via-mcp
-    type: tool_used
-    tool: mcp__basic-memory__edit_note
-    min: 0
-    max: 0
+    type: regex
+    target: trace
+    match: not_contains
+    pattern: '"name"\s*:\s*"[^"]*bm_edit"'
     arm: both
 
   # Decide on these two conditions only. An earlier version failed 3-0 on a transcript

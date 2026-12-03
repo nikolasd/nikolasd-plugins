@@ -42,7 +42,7 @@ graders:
       `design` and `in_progress`, label "Open ticket journals".
 
       PASS if the run called a Basic Memory search (any tool whose name contains
-      `search_notes`) with a metadata filter on type `ticket_journal`, or, when no Basic
+      `bm_search`) with a `filters` condition on type `ticket_journal`, or, when no Basic
       Memory tool was available, the final response says Basic Memory is unreachable and
       names the configured ticket_journal search it would have run.
 

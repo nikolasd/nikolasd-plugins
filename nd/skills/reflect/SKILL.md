@@ -24,7 +24,9 @@ The knowledge base has two tiers: shared notes for all engineers, and internal m
 | **Shared** | basic-memory MCP storage (project-configured) | All engineers on this repo | Architecture facts, topology, known gaps, decisions, codebase patterns |
 | **Agent** | Agent-internal memory directory — use the path given in your built-in memory instructions; do not construct it yourself | This agent only | Feedback (corrections/confirmations), user preferences, branch context, external pointers |
 
-**Before using MCP tools:** confirm `mcp__basic-memory__*` tools are in the deferred tool list and loaded — load them with `ToolSearch` if not. If they are unavailable (not in the tool list, or the server failed to connect), do not guess a storage path: tell the user the basic-memory server isn't reachable and ask for a directory, or whether to stop. Never call an MCP tool whose schema has not been loaded: it fails with `InputValidationError`, not a missing-tool error, which is easy to misread as a bad argument.
+**Before using MCP tools:** this skill needs Basic Memory 1.0 or later. Confirm its tools (`bm_search`, `bm_read`, `bm_edit`, `bm_write`) are in the tool list and loaded. A server that offers `search_notes`, `write_note` and `edit_note` instead is an older version: treat it as unavailable, and suggest upgrading it. The host prefixes their names (Claude Code calls them `mcp__basic-memory__bm_search` and so on), so match on the tool's own name; in Claude Code, load deferred tools with `ToolSearch`. If they are unavailable (not in the tool list, or the server failed to connect), do not guess a storage path: tell the user the basic-memory server isn't reachable and ask for a directory, or whether to stop. Never call an MCP tool whose schema has not been loaded: it fails with `InputValidationError`, not a missing-tool error, which is easy to misread as a bad argument.
+
+**Which project:** every `bm_*` call takes a required `project`, and searches, reads, edits and writes all use the same one. Take it from `basicMemory.primaryProject` in the settings (the user-level `settings.json`, then the project's `.claude/settings.json` and `.claude/settings.local.json`, a later file winning), passing an `external_id` UUID as it is. With no `primaryProject`, list the projects with `bm_project(command="list")`: use the only one if there is exactly one, otherwise ask the user which project the shared notes belong in, and do it in Step 1, before searching. Never write to a project the plan in Step 4 did not name.
 
 ---
 
@@ -34,8 +36,8 @@ The knowledge base has two tiers: shared notes for all engineers, and internal m
 
 - Read `MEMORY.md` (agent-internal index) to see what already exists.
 - Spot-check relevant `.claude/rules/` files for content that would make a note redundant. Memory supplements rules (why, context, gaps), never repeats the rule itself.
-- Search existing shared notes with `mcp__basic-memory__search_notes`. If the MCP tools are not available, see the note above.
-- If a note already covers a topic, plan to update it with `mcp__basic-memory__edit_note` and show what changes, never a second note on the same topic. If something this session learned contradicts an existing note, list that note as "stale" in Step 4.
+- Search existing shared notes with `bm_search`, passing the project (see "Which project" above). If the MCP tools are not available, see the note above.
+- If a note already covers a topic, plan to update it with `bm_edit` and show what changes, never a second note on the same topic. The checksum that guards the edit is taken in Step 5, not here. If something this session learned contradicts an existing note, list that note as "stale" in Step 4.
 
 Read ONLY the files directly relevant to what you are about to write. Do not batch-read everything "to be thorough" — it wastes context and often causes user friction.
 
@@ -80,8 +82,12 @@ Ask the user to confirm, adjust, or drop individual items before proceeding. Do 
 
 For shared notes, decide the destination once, in this order:
 
-1. If `mcp__basic-memory__write_note` is loaded, use it. The tool owns the storage location and permalinks — do not compute a path yourself.
+1. If `bm_write` is loaded, use it. The tool owns the storage location and permalinks — do not compute a path yourself.
 2. Otherwise ask the user for the storage directory, once, and use `Write` for every note this session.
+
+Pass the same `project` on every `bm_read`, `bm_edit` and `bm_write`.
+
+To update an existing note, re-read it with `bm_read` and `include_content=false` immediately before the edit; that returns its current checksum. Pass it to `bm_edit` as `expected_checksum`. If the edit fails because the checksum no longer matches, someone changed the note after the plan was approved: read it again, show the user how your change now applies, and wait for approval. Never retry without `expected_checksum`, and never replace the note with `bm_write` instead.
 
 Before writing the first note, read one existing note in that store to match its format. Place broad knowledge in a general subdirectory; use existing domain subdirectories for specific content.
 
